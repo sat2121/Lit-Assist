@@ -1,0 +1,995 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LitAssist - Offline Litigation Manager</title>
+    <meta name="theme-color" content="#1a3b5c"/>
+    <meta name="description" content="LitAssist: A comprehensive offline-first litigation management app for lawyers.">
+    <link rel="manifest" href="data:application/manifest+json;base64,ew0KICAgICJuYW1lIjogIkxpdEFzc2lzdCIsDQogICAgInNob3J0X25hbWUiOiAiTGl0QXNzaXN0IiwNCiAgICAic3RhcnRfdXJsIjogIi4iLA0KICAgICJkaXNwbGF5IjogInN0YW5kYWxvbmUiLA0KICAgICJiYWNrZ3JvdW5kX2NvbG9yIjogIiNmMGYyZjUiLA0KICAgICJkZXNjcmlwdGlvbiI6ICJBbiBvZmZsaW5lLWZpcnN0IGxpdGlnYXRpb24gYXNzaXN0YW50IGZvciBsYXd5ZXJzLiIsDQogICAgImljb25zIjogW3sNCiAgICAgICAgInNyYyI6ICJkYXRhOmltYWdlL3N2Zyt4bWwsJTNDc3ZnIHhtbG5zPSdodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2Zycgdmlld0JveD0nMCAwIDEwMCAxMDAnJTNFJTNDdGV4dCB5PScuOWVtJyBmb250LXNpemU9JzkwJyUzRSUyNiM5ODc4OyUzQy90ZXh0JTNFJTNDL3N2Zz4iLA0KICAgICAgICAic2l6ZXMiOiAiNTEyeDUxMiIsDQogICAgICAgICJ0eXBlIjogImltYWdlL3N2Zyt4bWwiDQogICAgfV0NCn0=">
+
+    <style>
+        :root {
+            --primary-color: #1a3b5c; /* Deep Navy */
+            --secondary-color: #f0f2f5; /* Light Grey BG */
+            --accent-color: #c5a47e; /* Gold/Tan */
+            --text-color: #333;
+            --border-color: #dee2e6;
+            --danger-color: #d32f2f;
+            --success-color: #388e3c;
+            --white-color: #ffffff;
+            --hover-bg-color: #f8f9fa;
+        }
+
+        /* General Body and Layout */
+        *, *::before, *::after { box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            margin: 0;
+            display: flex;
+            height: 100vh;
+            background-color: var(--secondary-color);
+            color: var(--text-color);
+            overflow: hidden;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        /* Sidebar Navigation */
+        #sidebar {
+            width: 260px;
+            background-color: var(--primary-color);
+            color: var(--white-color);
+            padding-top: 20px;
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+            transition: width 0.3s;
+            box-shadow: 2px 0 5px rgba(0,0,0,0.1);
+        }
+        #sidebar h1 {
+            font-size: 1.6em;
+            text-align: center;
+            margin: 0 0 20px 0;
+            padding: 0 15px;
+            font-weight: 600;
+        }
+        #sidebar nav { overflow-y: auto; flex-grow: 1; }
+        #sidebar nav a {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            color: var(--white-color);
+            text-decoration: none;
+            padding: 15px 25px;
+            cursor: pointer;
+            border-left: 4px solid transparent;
+            transition: background-color 0.2s, border-left 0.2s;
+            font-weight: 500;
+        }
+        #sidebar nav a:hover, #sidebar nav a.active {
+            background-color: rgba(255, 255, 255, 0.08);
+            border-left: 4px solid var(--accent-color);
+        }
+        #sidebar nav a svg { stroke-width: 2; }
+        #status-indicator {
+            margin-top: auto;
+            padding: 15px 20px;
+            text-align: center;
+            font-weight: 500;
+            font-size: 0.9em;
+            border-top: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .status-offline { color: #ffbaba; }
+        .status-online { color: #b2fab4; }
+
+        /* Main Content Area */
+        #main-content {
+            flex-grow: 1;
+            padding: 30px 40px;
+            overflow-y: auto;
+        }
+        .page { display: none; }
+        .page.active { display: block; animation: fadeIn 0.4s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        h2 {
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 15px;
+            margin-top: 0;
+            color: var(--primary-color);
+            font-size: 1.8em;
+            font-weight: 600;
+        }
+        h3 { color: var(--primary-color); margin-top: 30px; }
+
+        /* UI Components */
+        .action-bar { margin-bottom: 25px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+        input, textarea, select, button {
+            font-family: inherit;
+            font-size: 1rem;
+            padding: 10px 14px;
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(26, 59, 92, 0.15);
+        }
+        textarea { resize: vertical; min-height: 100px; }
+        input[type="text"], input[type="date"], input[type="datetime-local"], input[type="number"] { flex-grow: 1; min-width: 200px; }
+        button {
+            background-color: var(--primary-color);
+            color: var(--white-color);
+            cursor: pointer;
+            border: none;
+            font-weight: 500;
+            transition: background-color 0.2s, transform 0.1s;
+        }
+        button:hover { filter: brightness(115%); }
+        button:active { transform: translateY(1px); }
+        button.secondary { background-color: #6c757d; }
+        button.danger { background-color: var(--danger-color); }
+        button.success { background-color: var(--success-color); }
+        
+        /* Modal Styles */
+        .modal { display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.5); justify-content: center; align-items: center; }
+        .modal-content {
+            background-color: var(--white-color);
+            padding: 30px 40px;
+            border-radius: 8px;
+            width: 90%;
+            max-width: 650px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+            animation: slideIn 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+        @keyframes slideIn { from { transform: scale(0.95); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+        .form-group { margin-bottom: 18px; }
+        .form-group label { display: block; margin-bottom: 6px; font-weight: 600; font-size: 0.9em; }
+        .form-group input, .form-group textarea, .form-group select { width: 100%; box-sizing: border-box; }
+        .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 25px; }
+
+        /* Generic List Item Styles */
+        .item-list { display: grid; gap: 0; border: 1px solid var(--border-color); border-radius: 8px; overflow: hidden; background: var(--white-color); }
+        .list-item {
+            display: flex;
+            align-items: center;
+            padding: 15px 20px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .item-list .list-item:last-child { border-bottom: none; }
+        .list-item:hover { background-color: var(--hover-bg-color); }
+        .list-item-content { flex-grow: 1; }
+        .list-item-actions { display: flex; gap: 10px; }
+        .list-item-actions button { padding: 5px 10px; font-size: 0.8rem; }
+        .list-item h3 { margin: 0 0 5px 0; color: var(--primary-color); font-size: 1.1em; font-weight: 600; }
+        .list-item p { margin: 0; font-size: 0.9em; color: #555; }
+        .list-item-details { display: flex; flex-wrap: wrap; gap: 15px; margin-top: 8px; font-size: 0.85em; color: #777; }
+        .list-item-tags { margin-top: 12px; }
+        .tag { display: inline-block; background-color: var(--accent-color); color: var(--white-color); padding: 4px 12px; border-radius: 15px; font-size: 0.8em; margin-right: 6px; margin-top: 6px; }
+        .placeholder-message { text-align: center; color: #888; padding: 50px 20px; background: var(--white-color); border-radius: 8px; }
+        
+        /* Dashboard Styles */
+        #dashboard-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 30px; }
+        .dashboard-widget { background: var(--white-color); padding: 25px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+
+        /* Specific Component Styles */
+        #limitation-calculator { background: var(--white-color); padding: 20px; border-radius: 8px; margin-top: 20px; }
+        #timer-display { font-size: 2em; font-weight: bold; color: var(--primary-color); margin: 0 20px; }
+        .file-drop-zone { border: 2px dashed var(--border-color); border-radius: 8px; padding: 40px; text-align: center; color: #888; cursor: pointer; transition: background-color 0.2s, border-color 0.2s; }
+        .file-drop-zone.dragover { background-color: #eaf3ff; border-color: var(--primary-color); }
+
+        /* Toast Notifications */
+        #toast-container { position: fixed; bottom: 20px; right: 20px; z-index: 2000; }
+        .toast {
+            background-color: var(--success-color);
+            color: white;
+            padding: 15px 20px;
+            border-radius: 6px;
+            margin-top: 10px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+            opacity: 0;
+            transform: translateY(20px);
+            animation: toast-in 0.5s forwards;
+        }
+        .toast.danger { background-color: var(--danger-color); }
+        @keyframes toast-in { to { opacity: 1; transform: translateY(0); } }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            body { flex-direction: column; }
+            #sidebar { width: 100%; height: auto; flex-direction: row; align-items: center; overflow-x: auto; padding: 0; }
+            #sidebar h1, #sidebar nav span, #status-indicator { display: none; }
+            #sidebar nav { display: flex; }
+            #sidebar nav a { padding: 15px; border-left: none; border-bottom: 3px solid transparent; }
+            #sidebar nav a.active { border-bottom-color: var(--accent-color); }
+            #main-content { padding: 20px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Sidebar for Navigation -->
+    <aside id="sidebar">
+        <h1>LitAssist ⚖️</h1>
+        <nav id="main-nav">
+            <a data-page="dashboard" title="Dashboard"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg><span>Dashboard</span></a>
+            <a data-page="matters" title="Matter Management"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.66V20a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h5.34"></path><polygon points="18 2 22 6 12 16 8 16 8 12 18 2"></polygon></svg><span>Matters</span></a>
+            <a data-page="calendar" title="Calendar & Limitation"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg><span>Calendar</span></a>
+            <a data-page="documents" title="Evidence & Documents"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg><span>Documents</span></a>
+            <a data-page="hearingPrep" title="Hearing Preparation"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v15H6.5A2.5 2.5 0 0 1 4 14.5V4A2.5 2.5 0 0 1 6.5 2z"></path></svg><span>Hearing Prep</span></a>
+            <a data-page="hearingDay" title="Hearing Day"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13"></path><path d="M8 12h13"></path><path d="M8 18h13"></path><path d="M3 6h.01"></path><path d="M3 12h.01"></path><path d="M3 18h.01"></path></svg><span>Hearing Day</span></a>
+            <a data-page="orders" title="Orders & Compliance"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 11 12 14 22 4"></polyline><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg><span>Orders</span></a>
+            <a data-page="drafting" title="Drafting Tools"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg><span>Drafting</span></a>
+            <a data-page="research" title="Research & Notes"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg><span>Research</span></a>
+            <a data-page="communication" title="Client Communication"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg><span>Client Comms</span></a>
+            <a data-page="billing" title="Time & Billing"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg><span>Billing</span></a>
+        </nav>
+        <div id="status-indicator"></div>
+    </aside>
+
+    <!-- Main Content Display Area -->
+    <main id="main-content">
+        <!-- 0. Dashboard Page -->
+        <div id="dashboard" class="page">
+            <h2>Dashboard</h2>
+            <div id="dashboard-grid">
+                <div class="dashboard-widget">
+                    <h3>Upcoming Hearings & Deadlines</h3>
+                    <div id="dashboard-events" class="item-list"></div>
+                </div>
+                <div class="dashboard-widget">
+                    <h3>Recent Matters</h3>
+                    <div id="dashboard-matters" class="item-list"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 1. Matter Management Page -->
+        <div id="matters" class="page">
+            <h2>Matter Management</h2>
+            <div class="action-bar">
+                <button id="add-matter-btn">Add New Matter</button>
+                <input type="text" id="search-matters" placeholder="Search by name, court, or tag...">
+            </div>
+            <div id="matter-list" class="item-list">
+                <div class="placeholder-message">No matters found. Click 'Add New Matter' to get started!</div>
+            </div>
+        </div>
+
+        <!-- 2. Calendar & Limitation Page -->
+        <div id="calendar" class="page">
+            <h2>Calendar & Limitation</h2>
+            <div class="action-bar">
+                <button id="add-event-btn">Add Calendar Event</button>
+            </div>
+            <div id="calendar-list" class="item-list">
+                 <div class="placeholder-message">No upcoming events. Click 'Add Calendar Event' to create one.</div>
+            </div>
+            <h3>Limitation Calculator</h3>
+            <div id="limitation-calculator">
+                <div class="form-group"><label for="limitation-start-date">Start Date</label><input type="date" id="limitation-start-date"></div>
+                <div class="form-group"><label for="limitation-period">Period (in days)</label><input type="number" id="limitation-period" value="90"></div>
+                <button id="calculate-limitation-btn">Calculate End Date</button>
+                <p id="limitation-result" style="margin-top: 15px; font-weight: bold;"></p>
+            </div>
+        </div>
+
+        <!-- 3. Evidence & Documents Page -->
+        <div id="documents" class="page">
+            <h2>Evidence & Documents</h2>
+            <div class="action-bar">
+                <select id="doc-matter-filter"><option value="">Filter by Matter...</option></select>
+                <button id="upload-doc-btn">Upload Document</button>
+            </div>
+            <div id="document-list" class="item-list">
+                 <div class="placeholder-message">No documents found. Select a matter and upload a document.</div>
+            </div>
+        </div>
+
+        <!-- 4. Hearing Preparation Page -->
+        <div id="hearingPrep" class="page">
+            <h2>Hearing Preparation</h2>
+            <div class="action-bar"><select id="prep-matter-filter"><option value="">Select a Matter to Prepare...</option></select></div>
+            <div id="prep-content" style="display:none;">
+                <h3>Hearing Notebook</h3>
+                <textarea id="hearing-notebook" placeholder="Facts, issues, reliefs, authorities..."></textarea>
+                <button id="save-notebook-btn" class="success" style="margin-top:10px;">Save Notebook</button>
+                <h3>Authorities Library</h3>
+                <div class="action-bar"><button id="add-authority-btn">Add Judgment/Authority</button></div>
+                <div id="authority-list" class="item-list"></div>
+            </div>
+        </div>
+
+        <!-- 5. Hearing Day Page -->
+        <div id="hearingDay" class="page">
+            <h2>Hearing Day</h2>
+            <h3>Cached Cause List</h3>
+            <textarea id="cause-list-cache" placeholder="When online, copy and paste the cause list here to cache it for offline use."></textarea>
+            <button id="save-cause-list-btn" class="success" style="margin-top:10px;">Save for Offline</button>
+            <h3>Live Hearing Notes</h3>
+             <div class="action-bar"><select id="live-note-matter-filter"><option value="">Select Matter for Note...</option></select></div>
+            <textarea id="live-note-editor" placeholder="Start typing timestamped notes for the selected matter..."></textarea>
+        </div>
+
+        <!-- 6. Orders & Compliance Page -->
+        <div id="orders" class="page">
+            <h2>Orders & Compliance</h2>
+            <div class="action-bar"><select id="order-matter-filter"><option value="">Filter by Matter...</option></select></div>
+            <h3>Orders</h3>
+            <div id="order-list" class="item-list"><div class="placeholder-message">No orders found. Upload documents of type 'Order'.</div></div>
+            <h3>Compliance Tasks</h3>
+            <div id="compliance-list" class="item-list"><div class="placeholder-message">No compliance tasks. Add them via the Calendar.</div></div>
+        </div>
+        
+        <!-- 7. Drafting Tools -->
+        <div id="drafting" class="page">
+            <h2>Drafting Tools</h2>
+            <div class="action-bar">
+                 <select id="draft-matter-filter"><option value="">Select Matter to Auto-Fill Data...</option></select>
+                <button id="autofill-draft-btn">Auto-Fill</button>
+                 <select id="draft-template-select"><option value="">Insert Template...</option></select>
+            </div>
+            <textarea id="draft-editor" rows="20" placeholder="Start drafting..."></textarea>
+        </div>
+        
+        <!-- 8. Research & Notes -->
+        <div id="research" class="page">
+            <h2>Research & Notes</h2>
+            <div class="action-bar"><button id="add-research-note-btn">Add New Note</button></div>
+            <div id="research-notes-list" class="item-list"><div class="placeholder-message">No research notes found.</div></div>
+        </div>
+
+        <!-- 9. Client Communication -->
+        <div id="communication" class="page">
+            <h2>Client Communication</h2>
+            <div class="action-bar"><button id="draft-comm-btn">Draft New Update</button></div>
+             <h3>Outbox (Queued for Sending)</h3>
+            <div id="comm-outbox-list" class="item-list"><div class="placeholder-message">Outbox is empty. Drafts will appear here.</div></div>
+        </div>
+        
+        <!-- 10. Time & Billing -->
+        <div id="billing" class="page">
+            <h2>Time & Billing</h2>
+            <div class="action-bar" style="align-items: center;">
+                 <select id="timer-matter-filter"><option value="">Select Matter to Track Time...</option></select>
+                <button id="timer-toggle-btn" class="success">Start Timer</button>
+                <span id="timer-display">00:00:00</span>
+                <button id="add-manual-time-btn">Add Manual Entry</button>
+            </div>
+            <h3>Time Logs</h3>
+            <div id="time-log-list" class="item-list"><div class="placeholder-message">No time logs recorded yet.</div></div>
+        </div>
+    </main>
+    
+    <!-- All Modals are defined here -->
+    <div id="modals-container">
+        <!-- Matter Modal -->
+        <div id="matter-modal" class="modal"><div class="modal-content">
+            <h3 id="matter-modal-title">Add New Matter</h3>
+            <form id="matter-form"><input type="hidden" id="matter-id">
+                <div class="form-group"><label for="matter-name">Case/Matter Name</label><input type="text" id="matter-name" required></div>
+                <div class="form-group"><label for="matter-court">Court</label><input type="text" id="matter-court" required></div>
+                <div class="form-group"><label for="matter-number">Case Number</label><input type="text" id="matter-number"></div>
+                <div class="form-group"><label for="matter-parties">Parties</label><input type="text" id="matter-parties" placeholder="e.g., Client v. Opponent"></div>
+                <div class="form-group"><label for="matter-opponent">Opponent Counsel</label><input type="text" id="matter-opponent"></div>
+                <div class="form-group"><label for="matter-stage">Stage</label><select id="matter-stage"><option>Pleading</option><option>Evidence</option><option>Arguments</option><option>Final Hearing</option><option>Compliance</option><option>Closed</option></select></div>
+                <div class="form-group"><label for="matter-tags">Tags (comma-separated)</label><input type="text" id="matter-tags" placeholder="urgent, high court, arbitration"></div>
+                <div class="modal-actions"><button type="button" id="delete-matter-btn" class="danger" style="display: none; margin-right: auto;">Delete</button><button type="button" class="secondary" data-close>Cancel</button><button type="submit">Save Matter</button></div>
+            </form>
+        </div></div>
+
+        <!-- Calendar Event Modal -->
+        <div id="event-modal" class="modal"><div class="modal-content">
+            <h3>Calendar Event</h3><form id="event-form"><input type="hidden" id="event-id">
+                <div class="form-group"><label for="event-title">Title</label><input type="text" id="event-title" required></div>
+                <div class="form-group"><label for="event-date">Date & Time</label><input type="datetime-local" id="event-date" required></div>
+                <div class="form-group"><label for="event-matter">Link to Matter (Optional)</label><select id="event-matter"></select></div>
+                <div class="form-group"><label for="event-type">Type</label><select id="event-type"><option>Hearing</option><option>Deadline</option><option>Compliance</option><option>Task</option><option>Meeting</option></select></div>
+                <div class="form-group"><label for="event-notes">Notes</label><textarea id="event-notes"></textarea></div>
+                <div class="modal-actions"><button type="button" id="delete-event-btn" class="danger" style="display: none; margin-right: auto;">Delete</button><button type="button" class="secondary" data-close>Cancel</button><button type="submit">Save Event</button></div>
+            </form>
+        </div></div>
+
+        <!-- Document Upload Modal -->
+        <div id="document-modal" class="modal"><div class="modal-content">
+            <h3>Upload Document</h3><form id="document-form"><input type="hidden" id="document-id">
+                <div class="form-group"><label for="document-matter">Link to Matter</label><select id="document-matter" required></select></div>
+                <div class="form-group"><label>File</label><div id="file-drop-zone"><p>Drag & drop a file here, or click to select</p></div><input type="file" id="document-file-input" style="display:none;"> <span id="file-name-display"></span></div>
+                <div class="form-group"><label for="document-exhibit">Exhibit No.</label><input type="text" id="document-exhibit" placeholder="e.g., P-1, D-2"></div>
+                <div class="form-group"><label for="document-type">Document Type</label><select id="document-type"><option>Pleading</option><option>Evidence</option><option>Order</option><option>Correspondence</option><option>Other</option></select></div>
+                <div class="modal-actions"><button type="button" id="delete-document-btn" class="danger" style="display: none; margin-right: auto;">Delete</button><button type="button" class="secondary" data-close>Cancel</button><button type="submit">Save Document</button></div>
+            </form>
+        </div></div>
+
+        <!-- Authority Modal -->
+        <div id="authority-modal" class="modal"><div class="modal-content">
+             <h3>Add Authority</h3><form id="authority-form"><input type="hidden" id="authority-id">
+                <div class="form-group"><label for="authority-citation">Citation</label><input type="text" id="authority-citation" placeholder="e.g., (2025) 1 SCC 123" required></div>
+                <div class="form-group"><label for="authority-parties">Parties</label><input type="text" id="authority-parties" placeholder="Kesavananda Bharati vs State of Kerala"></div>
+                <div class="form-group"><label for="authority-headnote">Headnote / Key Point</label><textarea id="authority-headnote"></textarea></div>
+                <div class="modal-actions"><button type="button" id="delete-authority-btn" class="danger" style="display: none; margin-right: auto;">Delete</button><button type="button" class="secondary" data-close>Cancel</button><button type="submit">Save Authority</button></div>
+            </form>
+        </div></div>
+        
+        <!-- Research Note Modal -->
+        <div id="research-note-modal" class="modal"><div class="modal-content">
+             <h3>Research Note</h3><form id="research-note-form"><input type="hidden" id="research-note-id">
+                <div class="form-group"><label for="research-note-title">Title</label><input type="text" id="research-note-title" required></div>
+                <div class="form-group"><label for="research-note-content">Content</label><textarea id="research-note-content" rows="10"></textarea></div>
+                <div class="modal-actions"><button type="button" id="delete-research-note-btn" class="danger" style="display: none; margin-right: auto;">Delete</button><button type="button" class="secondary" data-close>Cancel</button><button type="submit">Save Note</button></div>
+            </form>
+        </div></div>
+        
+        <!-- Client Communication Modal -->
+        <div id="comm-modal" class="modal"><div class="modal-content">
+             <h3>Draft Client Update</h3><form id="comm-form"><input type="hidden" id="comm-id">
+                <div class="form-group"><label for="comm-matter">Link to Matter</label><select id="comm-matter" required></select></div>
+                <div class="form-group"><label for="comm-recipient">Recipient</label><input type="text" id="comm-recipient" placeholder="Client Name or Email/Phone" required></div>
+                <div class="form-group"><label for="comm-type">Type</label><select id="comm-type"><option>Email</option><option>SMS</option><option>WhatsApp</option></select></div>
+                <div class="form-group"><label for="comm-message">Message</label><textarea id="comm-message" rows="8"></textarea></div>
+                <div class="modal-actions"><button type="button" id="delete-comm-btn" class="danger" style="display: none; margin-right: auto;">Delete</button><button type="button" class="secondary" data-close>Cancel</button><button type="submit">Queue in Outbox</button></div>
+            </form>
+        </div></div>
+
+        <!-- Manual Time Entry Modal -->
+        <div id="manual-time-modal" class="modal"><div class="modal-content">
+             <h3>Add Manual Time Entry</h3><form id="manual-time-form"><input type="hidden" id="manual-time-id">
+                <div class="form-group"><label for="manual-time-matter">Link to Matter</label><select id="manual-time-matter" required></select></div>
+                <div class="form-group"><label for="manual-time-date">Date</label><input type="date" id="manual-time-date" required></div>
+                <div class="form-group"><label for="manual-time-duration">Duration (in minutes)</label><input type="number" id="manual-time-duration" required></div>
+                <div class="form-group"><label for="manual-time-description">Description of Work</label><textarea id="manual-time-description"></textarea></div>
+                <div class="modal-actions"><button type="button" id="delete-manual-time-btn" class="danger" style="display: none; margin-right: auto;">Delete</button><button type="button" class="secondary" data-close>Cancel</button><button type="submit">Save Entry</button></div>
+            </form>
+        </div></div>
+    </div>
+    <div id="toast-container"></div>
+
+    <!-- All JavaScript is inlined here -->
+    <script>
+    // --- SCRIPT CONTEXT DETECTION & EXECUTION ---
+    if (typeof ServiceWorkerGlobalScope !== 'undefined' && self instanceof ServiceWorkerGlobalScope) {
+        // --- SERVICE WORKER LOGIC ---
+        const CACHE_NAME = 'litassist-v2';
+        self.addEventListener('install', e => e.waitUntil(caches.open(CACHE_NAME).then(c => c.add(self.registration.scope))));
+        self.addEventListener('fetch', e => e.respondWith(caches.match(e.request).then(r => r || fetch(e.request))));
+    } else {
+        // --- APPLICATION (BROWSER WINDOW) LOGIC ---
+        if ('serviceWorker' in navigator && !window.location.href.startsWith('blob:')) {
+            navigator.serviceWorker.register(window.location.href)
+                .then(reg => console.log('Service Worker registered successfully.'))
+                .catch(err => console.error('Service Worker registration failed:', err));
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const app = { db: null, timer: { interval: null, startTime: null, isRunning: false }, noteDebounce: null };
+            let selectedFile = null;
+
+            // --- DATABASE LOGIC ---
+            async function openDB() {
+                return new Promise((resolve, reject) => {
+                    const request = indexedDB.open('LitAssistDB_v1', 1);
+                    request.onupgradeneeded = e => {
+                        const db = e.target.result;
+                        const stores = ['matters', 'calendarEvents', 'documents', 'notes', 'judgments', 'settings', 'drafts', 'timeLogs', 'sync-queue'];
+                        stores.forEach(s => { if (!db.objectStoreNames.contains(s)) db.createObjectStore(s, { keyPath: 'id', autoIncrement: true }); });
+                    };
+                    request.onsuccess = e => { app.db = e.target.result; resolve(app.db); };
+                    request.onerror = e => reject('DB Error: ' + e.target.errorCode);
+                });
+            }
+            const dbOp = (storeName, mode, action, ...args) => new Promise((resolve, reject) => {
+                if (!app.db) return reject("DB not initialized");
+                const tx = app.db.transaction(storeName, mode);
+                const store = tx.objectStore(storeName);
+                const request = store[action](...args);
+                tx.oncomplete = () => resolve(request.result);
+                tx.onerror = e => reject(e.target.error);
+            });
+            const dbAdd = (store, item) => dbOp(store, 'readwrite', 'add', item);
+            const dbPut = (store, item) => dbOp(store, 'readwrite', 'put', item);
+            const dbDelete = (store, id) => dbOp(store, 'readwrite', 'delete', id);
+            const dbGet = (store, id) => dbOp(store, 'readonly', 'get', id);
+            const dbGetAll = (store) => dbOp(store, 'readonly', 'getAll');
+            const dbClear = (store) => dbOp(store, 'readwrite', 'clear');
+            const addToSyncQueue = (type, payload) => dbAdd('sync-queue', { type, payload, timestamp: Date.now() });
+
+            // --- UI & MODAL MANAGEMENT ---
+            function showPage(pageId) {
+                document.querySelectorAll('.page').forEach(p => p.classList.toggle('active', p.id === pageId));
+                document.querySelectorAll('#main-nav a').forEach(a => a.classList.toggle('active', a.dataset.page === pageId));
+                const renderFunc = window[`render_${pageId}`];
+                if (typeof renderFunc === 'function') renderFunc();
+            }
+            function openModal(modalId, data = null) {
+                const modal = document.getElementById(modalId);
+                const form = modal.querySelector('form');
+                if (form) form.reset();
+                modal.querySelectorAll('input[type=hidden]').forEach(i => i.value = '');
+                modal.querySelectorAll('.danger').forEach(b => b.style.display = 'none');
+                if (data) {
+                    for (const key in data) {
+                        const el = form.querySelector(`#${modalId.split('-')[0]}-${key}`);
+                        if (el) el.value = data[key];
+                    }
+                    if(form.querySelector('input[type=hidden]')) form.querySelector('input[type=hidden]').value = data.id;
+                    modal.querySelector('.danger').style.display = 'block';
+                }
+                modal.style.display = 'flex';
+            }
+            function closeModal(modal) { modal.style.display = 'none'; }
+            function showToast(message, type = 'success') {
+                const container = document.getElementById('toast-container');
+                const toast = document.createElement('div');
+                toast.className = `toast ${type}`;
+                toast.textContent = message;
+                container.appendChild(toast);
+                setTimeout(() => { toast.style.opacity = '0'; setTimeout(() => toast.remove(), 500); }, 3000);
+            }
+
+            // --- SHARED UI FUNCTIONS ---
+            async function populateMatterDropdowns(selectedId = null) {
+                const matters = await dbGetAll('matters');
+                matters.sort((a, b) => a.name.localeCompare(b.name));
+                const dropdowns = document.querySelectorAll('select[id$="-matter"], select[id$="-matter-filter"]');
+                dropdowns.forEach(dd => {
+                    const currentValue = dd.value;
+                    dd.innerHTML = `<option value="">-- Select a Matter --</option>`;
+                    matters.forEach(m => {
+                        dd.innerHTML += `<option value="${m.id}">${m.name}</option>`;
+                    });
+                    dd.value = selectedId || currentValue;
+                });
+            }
+
+            // --- FEATURE IMPLEMENTATIONS ---
+            
+            // 0. Dashboard
+            window.render_dashboard = async () => {
+                const events = await dbGetAll('calendarEvents');
+                const matters = await dbGetAll('matters');
+                const upcomingEvents = events.filter(e => new Date(e.date) >= new Date()).sort((a,b) => new Date(a.date) - new Date(b.date)).slice(0, 5);
+                const recentMatters = matters.sort((a,b) => (b.lastModified || 0) - (a.lastModified || 0)).slice(0, 5);
+                const eventsList = document.getElementById('dashboard-events');
+                eventsList.innerHTML = upcomingEvents.length ? '' : '<div class="placeholder-message">No upcoming events.</div>';
+                upcomingEvents.forEach(event => {
+                    const item = document.createElement('div');
+                    item.className = 'list-item';
+                    item.innerHTML = `<div class="list-item-content"><h3>${event.title}</h3><p>${new Date(event.date).toLocaleDateString()}</p></div>`;
+                    item.onclick = () => { showPage('calendar'); openModal('event-modal', event); };
+                    eventsList.appendChild(item);
+                });
+                const mattersList = document.getElementById('dashboard-matters');
+                mattersList.innerHTML = recentMatters.length ? '' : '<div class="placeholder-message">No recent matters.</div>';
+                recentMatters.forEach(matter => {
+                    const item = document.createElement('div');
+                    item.className = 'list-item';
+                    item.innerHTML = `<div class="list-item-content"><h3>${matter.name}</h3><p>${matter.court}</p></div>`;
+                    item.onclick = () => { showPage('matters'); openModal('matter-modal', matter); };
+                    mattersList.appendChild(item);
+                });
+            };
+
+            // 1. Matter Management
+            window.render_matters = async (filter = '') => {
+                const matters = await dbGetAll('matters');
+                const list = document.getElementById('matter-list');
+                const filtered = matters.filter(m => `${m.name} ${m.court} ${m.tags ? m.tags.join(' ') : ''}`.toLowerCase().includes(filter.toLowerCase()));
+                list.innerHTML = filtered.length ? '' : `<div class="placeholder-message">No matters found for your search.</div>`;
+                filtered.forEach(m => {
+                    const item = document.createElement('div');
+                    item.className = 'list-item';
+                    item.innerHTML = `<div class="list-item-content"><h3>${m.name}</h3><p>${m.court} - ${m.caseNumber || 'N/A'}</p></div>
+                        <div class="list-item-actions"><button class="secondary">View/Edit</button></div>`;
+                    item.querySelector('button').onclick = (e) => { e.stopPropagation(); openModal('matter-modal', m); };
+                    item.onclick = () => openModal('matter-modal', m);
+                    list.appendChild(item);
+                });
+            };
+            document.getElementById('matter-form').onsubmit = async (e) => {
+                e.preventDefault();
+                const id = parseInt(e.target.querySelector('#matter-id').value);
+                const matter = {
+                    name: document.getElementById('matter-name').value, court: document.getElementById('matter-court').value,
+                    caseNumber: document.getElementById('matter-number').value, parties: document.getElementById('matter-parties').value,
+                    opponent: document.getElementById('matter-opponent').value, stage: document.getElementById('matter-stage').value,
+                    tags: document.getElementById('matter-tags').value.split(',').map(t => t.trim()).filter(Boolean),
+                    lastModified: Date.now()
+                };
+                if (id) { matter.id = id; await dbPut('matters', matter); addToSyncQueue('update_matter', matter); } 
+                else { await dbAdd('matters', matter); addToSyncQueue('create_matter', matter); }
+                closeModal(document.getElementById('matter-modal'));
+                showToast(`Matter ${id ? 'updated' : 'saved'} successfully!`);
+                render_matters();
+                populateMatterDropdowns();
+            };
+            document.getElementById('delete-matter-btn').onclick = async () => {
+                const id = parseInt(document.getElementById('matter-id').value);
+                if (confirm('Delete this matter? This cannot be undone.')) {
+                    await dbDelete('matters', id);
+                    addToSyncQueue('delete_matter', {id});
+                    closeModal(document.getElementById('matter-modal'));
+                    showToast('Matter deleted.', 'danger');
+                    render_matters();
+                }
+            };
+            document.getElementById('search-matters').oninput = (e) => render_matters(e.target.value);
+
+            // 2. Calendar
+            window.render_calendar = async () => {
+                const events = await dbGetAll('calendarEvents');
+                const list = document.getElementById('calendar-list');
+                list.innerHTML = '';
+                if (events.length === 0) {
+                    list.innerHTML = '<div class="placeholder-message">No upcoming events.</div>';
+                    return;
+                }
+                events.sort((a,b) => new Date(a.date) - new Date(b.date));
+                for (const event of events) {
+                    const matter = event.matterId ? await dbGet('matters', event.matterId) : null;
+                    const item = document.createElement('div');
+                    item.className = 'list-item';
+                    item.innerHTML = `<div class="list-item-content">
+                        <h3>${event.title}</h3>
+                        <p><strong>Date:</strong> ${new Date(event.date).toLocaleString()}</p>
+                        ${matter ? `<p><strong>Matter:</strong> ${matter.name}</p>` : ''}
+                        </div><div class="list-item-actions"><button class="secondary">View/Edit</button></div>`;
+                    item.querySelector('button').onclick = () => openModal('event-modal', event);
+                    list.appendChild(item);
+                }
+            };
+            document.getElementById('event-form').onsubmit = async (e) => {
+                e.preventDefault();
+                const id = parseInt(e.target.querySelector('#event-id').value);
+                const event = {
+                    title: document.getElementById('event-title').value, date: document.getElementById('event-date').value,
+                    matterId: parseInt(document.getElementById('event-matter').value) || null,
+                    type: document.getElementById('event-type').value, notes: document.getElementById('event-notes').value,
+                };
+                if (id) { event.id = id; await dbPut('calendarEvents', event); } else { await dbAdd('calendarEvents', event); }
+                closeModal(document.getElementById('event-modal'));
+                showToast('Event saved.');
+                render_calendar();
+            };
+            document.getElementById('calculate-limitation-btn').onclick = () => {
+                const startDate = new Date(document.getElementById('limitation-start-date').value);
+                const period = parseInt(document.getElementById('limitation-period').value);
+                if (isNaN(startDate.getTime()) || !period) {
+                    document.getElementById('limitation-result').textContent = 'Please select a valid start date and period.';
+                    return;
+                }
+                const endDate = new Date(startDate.getTime());
+                endDate.setDate(endDate.getDate() + period);
+                document.getElementById('limitation-result').textContent = `Calculated End Date: ${endDate.toLocaleDateString()}`;
+            };
+            
+            // 3. Documents
+            window.render_documents = async () => {
+                const matterFilter = parseInt(document.getElementById('doc-matter-filter').value);
+                const allDocs = await dbGetAll('documents');
+                const docs = matterFilter ? allDocs.filter(d => d.matterId === matterFilter) : allDocs;
+                const list = document.getElementById('document-list');
+                list.innerHTML = docs.length ? '' : '<div class="placeholder-message">No documents for this matter.</div>';
+                for(const doc of docs) {
+                    const item = document.createElement('div');
+                    item.className = 'list-item';
+                    item.innerHTML = `<div class="list-item-content">
+                        <h3>${doc.fileName}</h3>
+                        <p><strong>Type:</strong> ${doc.docType} | <strong>Exhibit No:</strong> ${doc.exhibit || 'N/A'}</p>
+                        </div><div class="list-item-actions"><button class="secondary">Open</button></div>`;
+                    item.querySelector('button').onclick = async () => {
+                        const fullDoc = await dbGet('documents', doc.id);
+                        const url = URL.createObjectURL(fullDoc.fileBlob);
+                        window.open(url, '_blank');
+                    };
+                    list.appendChild(item);
+                }
+            };
+            document.getElementById('document-form').onsubmit = async (e) => {
+                e.preventDefault();
+                if(!selectedFile) { showToast('Please select a file.', 'danger'); return; }
+                const doc = {
+                    matterId: parseInt(document.getElementById('document-matter').value),
+                    exhibit: document.getElementById('document-exhibit').value,
+                    docType: document.getElementById('document-type').value,
+                    fileName: selectedFile.name,
+                    fileType: selectedFile.type,
+                    fileBlob: selectedFile
+                };
+                await dbAdd('documents', doc);
+                closeModal(document.getElementById('document-modal'));
+                showToast('Document saved.');
+                render_documents();
+            };
+            const dropZone = document.getElementById('file-drop-zone');
+            dropZone.onclick = () => document.getElementById('document-file-input').click();
+            dropZone.ondragover = (e) => { e.preventDefault(); dropZone.classList.add('dragover'); };
+            dropZone.ondragleave = () => dropZone.classList.remove('dragover');
+            dropZone.ondrop = (e) => {
+                e.preventDefault();
+                dropZone.classList.remove('dragover');
+                if (e.dataTransfer.files.length) {
+                    selectedFile = e.dataTransfer.files[0];
+                    document.getElementById('file-name-display').textContent = selectedFile.name;
+                }
+            };
+            document.getElementById('document-file-input').onchange = (e) => {
+                 selectedFile = e.target.files[0];
+                 document.getElementById('file-name-display').textContent = selectedFile.name;
+            };
+
+            // 4. Hearing Prep
+            window.render_hearingPrep = async () => {
+                const matterId = parseInt(document.getElementById('prep-matter-filter').value);
+                const contentDiv = document.getElementById('prep-content');
+                if (!matterId) { contentDiv.style.display = 'none'; return; }
+                contentDiv.style.display = 'block';
+
+                const notebook = (await dbGetAll('notes')).find(n => n.matterId === matterId && n.type === 'notebook');
+                document.getElementById('hearing-notebook').value = notebook ? notebook.content : '';
+
+                const allAuthorities = await dbGetAll('judgments');
+                const list = document.getElementById('authority-list');
+                list.innerHTML = allAuthorities.length ? '' : '<p>No authorities added yet.</p>';
+                allAuthorities.forEach(auth => {
+                    const item = document.createElement('div');
+                    item.className = 'list-item';
+                    item.innerHTML = `<div class="list-item-content"><h3>${auth.citation}</h3><p>${auth.parties || ''}</p></div>
+                        <div class="list-item-actions"><button class="secondary">View/Edit</button></div>`;
+                    item.querySelector('button').onclick = () => openModal('authority-modal', auth);
+                    list.appendChild(item);
+                });
+            };
+            document.getElementById('prep-matter-filter').onchange = render_hearingPrep;
+            document.getElementById('save-notebook-btn').onclick = async () => {
+                const matterId = parseInt(document.getElementById('prep-matter-filter').value);
+                const content = document.getElementById('hearing-notebook').value;
+                const existing = (await dbGetAll('notes')).find(n => n.matterId === matterId && n.type === 'notebook');
+                if (existing) {
+                    existing.content = content;
+                    await dbPut('notes', existing);
+                } else {
+                    await dbAdd('notes', { matterId, content, type: 'notebook' });
+                }
+                showToast('Notebook saved!');
+            };
+            document.getElementById('authority-form').onsubmit = async (e) => {
+                 e.preventDefault();
+                 const id = parseInt(e.target.querySelector('#authority-id').value);
+                 const auth = { citation: document.getElementById('authority-citation').value, parties: document.getElementById('authority-parties').value, headnote: document.getElementById('authority-headnote').value, };
+                 if (id) { auth.id = id; await dbPut('judgments', auth); } else { await dbAdd('judgments', auth); }
+                 closeModal(document.getElementById('authority-modal'));
+                 showToast('Authority saved.');
+                 render_hearingPrep();
+            };
+
+            // 5. Hearing Day
+            window.render_hearingDay = async () => {
+                const cachedList = (await dbGet('settings', 'causeList')) || {};
+                document.getElementById('cause-list-cache').value = cachedList.content || '';
+                populateMatterDropdowns();
+            };
+            document.getElementById('save-cause-list-btn').onclick = async () => {
+                const content = document.getElementById('cause-list-cache').value;
+                await dbPut('settings', { id: 'causeList', content });
+                showToast('Cause list saved for offline use.');
+            };
+            document.getElementById('live-note-editor').oninput = (e) => {
+                clearTimeout(app.noteDebounce);
+                app.noteDebounce = setTimeout(async () => {
+                    const matterId = parseInt(document.getElementById('live-note-matter-filter').value);
+                    if (!matterId) return;
+                    const content = e.target.value;
+                    const today = new Date().toISOString().slice(0,10);
+                    let note = (await dbGetAll('notes')).find(n => n.matterId === matterId && n.type === 'live_note' && n.date === today);
+                    const timestampedContent = `[${new Date().toLocaleTimeString()}] ${content}`;
+                    if(note) { note.content = timestampedContent; await dbPut('notes', note); } 
+                    else { await dbAdd('notes', { matterId, date: today, type: 'live_note', content: timestampedContent }); }
+                    showToast('Note auto-saved.', 'secondary');
+                }, 1000);
+            };
+            
+            // 6. Orders & Compliance
+            window.render_orders = async () => {
+                const matterFilter = parseInt(document.getElementById('order-matter-filter').value);
+                const orderList = document.getElementById('order-list');
+                const taskList = document.getElementById('compliance-list');
+                if (!matterFilter) {
+                    orderList.innerHTML = '<div class="placeholder-message">Please select a matter.</div>';
+                    taskList.innerHTML = '<div class="placeholder-message">Please select a matter.</div>';
+                    return;
+                }
+                const orders = (await dbGetAll('documents')).filter(d => d.matterId === matterFilter && d.docType === 'Order');
+                orderList.innerHTML = orders.length ? '' : '<div class="placeholder-message">No orders found for this matter.</div>';
+                orders.forEach(doc => {
+                    const item = document.createElement('div');
+                    item.className = 'list-item';
+                    item.innerHTML = `<div class="list-item-content"><h3>${doc.fileName}</h3></div>`;
+                    item.onclick = async () => window.open(URL.createObjectURL((await dbGet('documents', doc.id)).fileBlob), '_blank');
+                    orderList.appendChild(item);
+                });
+                const tasks = (await dbGetAll('calendarEvents')).filter(ev => ev.matterId === matterFilter && ev.type === 'Compliance');
+                taskList.innerHTML = tasks.length ? '' : '<div class="placeholder-message">No compliance tasks.</div>';
+                tasks.forEach(task => {
+                    const item = document.createElement('div');
+                    item.className = 'list-item';
+                    item.innerHTML = `<div class="list-item-content"><h3>${task.title}</h3><p>Due: ${new Date(task.date).toLocaleDateString()}</p></div>`;
+                    item.onclick = () => openModal('event-modal', task);
+                    taskList.appendChild(item);
+                });
+            };
+
+            // 7. Drafting
+            const templates = { "Written Statement": "IN THE COURT OF...\n\nBETWEEN:\n[CLIENT_NAME] - Defendant\nAND\n[OPPONENT_NAME] - Plaintiff\n\nWRITTEN STATEMENT ON BEHALF OF THE DEFENDANT\n\n...", "Plaint": "IN THE COURT OF...\n\nSUIT NO. OF 2025\n\nBETWEEN:\n[CLIENT_NAME] - Plaintiff\nAND\n[OPPONENT_NAME] - Defendant\n\nPLAINT UNDER ORDER VII RULE 1 CPC\n\n...", };
+            window.render_drafting = () => {
+                const select = document.getElementById('draft-template-select');
+                select.innerHTML = '<option value="">Insert Template...</option>';
+                for(const key in templates) { select.innerHTML += `<option value="${key}">${key}</option>`; }
+            };
+            document.getElementById('draft-template-select').onchange = (e) => {
+                const editor = document.getElementById('draft-editor');
+                if (e.target.value) editor.value = templates[e.target.value] + '\n\n' + editor.value;
+            };
+            document.getElementById('autofill-draft-btn').onclick = async () => {
+                const matterId = parseInt(document.getElementById('draft-matter-filter').value);
+                if (!matterId) { showToast('Select a matter first.', 'danger'); return; }
+                const matter = await dbGet('matters', matterId);
+                let text = document.getElementById('draft-editor').value;
+                text = text.replace(/\[CLIENT_NAME\]/g, matter.parties.split('v.')[0].trim())
+                           .replace(/\[OPPONENT_NAME\]/g, (matter.parties.split('v.')[1] || '').trim())
+                           .replace(/\[COURT_NAME\]/g, matter.court)
+                           .replace(/\[CASE_NUMBER\]/g, matter.caseNumber);
+                document.getElementById('draft-editor').value = text;
+            };
+
+            // 8. Research
+            window.render_research = async () => {
+                const notes = (await dbGetAll('notes')).filter(n => n.type === 'research');
+                const list = document.getElementById('research-notes-list');
+                list.innerHTML = notes.length ? '' : '<div class="placeholder-message">No research notes.</div>';
+                notes.forEach(note => {
+                    const item = document.createElement('div');
+                    item.className = 'list-item';
+                    item.innerHTML = `<div class="list-item-content"><h3>${note.title}</h3><p>${note.content.substring(0, 100)}...</p></div>`;
+                    item.onclick = () => openModal('research-note-modal', note);
+                    list.appendChild(item);
+                });
+            };
+            document.getElementById('research-note-form').onsubmit = async (e) => {
+                e.preventDefault();
+                const id = parseInt(e.target.querySelector('#research-note-id').value);
+                const note = { title: document.getElementById('research-note-title').value, content: document.getElementById('research-note-content').value, type: 'research' };
+                if(id) { note.id = id; await dbPut('notes', note); } else { await dbAdd('notes', note); }
+                closeModal(document.getElementById('research-note-modal'));
+                showToast('Research note saved.');
+                render_research();
+            };
+            
+            // 9. Communication
+            window.render_communication = async () => {
+                const drafts = await dbGetAll('drafts');
+                const list = document.getElementById('comm-outbox-list');
+                list.innerHTML = drafts.length ? '' : '<div class="placeholder-message">Outbox is empty.</div>';
+                for(const draft of drafts) {
+                    const matter = await dbGet('matters', draft.matterId);
+                    const item = document.createElement('div');
+                    item.className = 'list-item';
+                    item.innerHTML = `<div class="list-item-content"><h3>To: ${draft.recipient}</h3><p>Regarding: ${matter.name}</p><p><em>Queued for sending...</em></p></div>`;
+                    item.onclick = () => openModal('comm-modal', draft);
+                    list.appendChild(item);
+                }
+            };
+            document.getElementById('comm-form').onsubmit = async (e) => {
+                e.preventDefault();
+                const id = parseInt(e.target.querySelector('#comm-id').value);
+                const draft = { matterId: parseInt(document.getElementById('comm-matter').value), recipient: document.getElementById('comm-recipient').value, type: document.getElementById('comm-type').value, message: document.getElementById('comm-message').value, };
+                if(id) { draft.id = id; await dbPut('drafts', draft); } else { await dbAdd('drafts', draft); }
+                addToSyncQueue('send_comm', draft);
+                closeModal(document.getElementById('comm-modal'));
+                showToast('Update queued in outbox.');
+                render_communication();
+            };
+
+            // 10. Billing
+            window.render_billing = async () => {
+                const logs = await dbGetAll('timeLogs');
+                const list = document.getElementById('time-log-list');
+                list.innerHTML = logs.length ? '' : '<div class="placeholder-message">No time logs.</div>';
+                for(const log of logs) {
+                    const matter = await dbGet('matters', log.matterId);
+                    const item = document.createElement('div');
+                    item.className = 'list-item';
+                    const duration = Math.floor(log.duration / 60000);
+                    item.innerHTML = `<div class="list-item-content"><h3>${duration} minutes on ${new Date(log.date).toLocaleDateString()}</h3>
+                        <p><strong>Matter:</strong> ${matter.name}</p><p>${log.description || ''}</p></div>`;
+                    list.appendChild(item);
+                }
+            };
+            document.getElementById('timer-toggle-btn').onclick = () => {
+                const matterId = parseInt(document.getElementById('timer-matter-filter').value);
+                if (!matterId && !app.timer.isRunning) { showToast('Please select a matter.', 'danger'); return; }
+                if (app.timer.isRunning) {
+                    clearInterval(app.timer.interval);
+                    app.timer.isRunning = false;
+                    document.getElementById('timer-toggle-btn').textContent = 'Start Timer';
+                    document.getElementById('timer-toggle-btn').classList.replace('danger', 'success');
+                    const duration = Date.now() - app.timer.startTime;
+                    const log = { matterId: parseInt(document.getElementById('timer-matter-filter').value), date: new Date().toISOString().slice(0,10), duration, description: 'Timer entry' };
+                    dbAdd('timeLogs', log).then(render_billing);
+                    showToast('Timer stopped and log saved.');
+                } else {
+                    app.timer.isRunning = true;
+                    app.timer.startTime = Date.now();
+                    document.getElementById('timer-toggle-btn').textContent = 'Stop Timer';
+                    document.getElementById('timer-toggle-btn').classList.replace('success', 'danger');
+                    app.timer.interval = setInterval(() => {
+                        const elapsed = new Date(Date.now() - app.timer.startTime);
+                        const pad = n => n.toString().padStart(2, '0');
+                        document.getElementById('timer-display').textContent = `${pad(elapsed.getUTCHours())}:${pad(elapsed.getUTCMinutes())}:${pad(elapsed.getUTCSeconds())}`;
+                    }, 1000);
+                }
+            };
+            document.getElementById('manual-time-form').onsubmit = async(e) => {
+                e.preventDefault();
+                const log = { matterId: parseInt(document.getElementById('manual-time-matter').value), date: document.getElementById('manual-time-date').value, duration: parseInt(document.getElementById('manual-time-duration').value) * 60000, description: document.getElementById('manual-time-description').value, };
+                await dbAdd('timeLogs', log);
+                closeModal(document.getElementById('manual-time-modal'));
+                showToast('Manual time entry saved.');
+                render_billing();
+            };
+
+            // --- SYNC & ONLINE/OFFLINE STATUS ---
+            const statusIndicator = document.getElementById('status-indicator');
+            function updateOnlineStatus() {
+                const isOnline = navigator.onLine;
+                statusIndicator.textContent = `Status: ${isOnline ? 'Online' : 'Offline'}`;
+                statusIndicator.className = isOnline ? 'status-online' : 'status-offline';
+                if (isOnline) checkSyncQueue();
+            }
+            async function checkSyncQueue() {
+                if (!navigator.onLine) return;
+                const queue = await dbGetAll('sync-queue');
+                if (queue.length === 0) return;
+                console.log(`Syncing ${queue.length} items...`, queue);
+                // MOCK SYNC: In a real app, post each item to a server API.
+                await dbClear('sync-queue');
+                console.log('Mock sync complete. Queue cleared.');
+                showToast(`Synced ${queue.length} offline changes.`);
+            }
+
+            // --- INITIALIZATION ---
+            async function init() {
+                await openDB();
+                showPage('dashboard'); // Default to dashboard
+                await populateMatterDropdowns();
+                
+                updateOnlineStatus();
+                window.addEventListener('online', updateOnlineStatus);
+                window.addEventListener('offline', updateOnlineStatus);
+                
+                // General Event Listeners
+                document.querySelectorAll('#main-nav a').forEach(a => a.onclick = () => showPage(a.dataset.page));
+                document.querySelectorAll('[data-close]').forEach(b => b.onclick = (e) => closeModal(e.target.closest('.modal')));
+                document.getElementById('add-matter-btn').onclick = () => openModal('matter-modal');
+                document.getElementById('add-event-btn').onclick = () => { populateMatterDropdowns(); openModal('event-modal'); };
+                document.getElementById('upload-doc-btn').onclick = () => { selectedFile=null; const fnd = document.getElementById('file-name-display'); if(fnd) fnd.textContent = ''; populateMatterDropdowns(); openModal('document-modal'); };
+                document.getElementById('doc-matter-filter').onchange = render_documents;
+                document.getElementById('order-matter-filter').onchange = render_orders;
+                document.getElementById('add-authority-btn').onclick = () => openModal('authority-modal');
+                document.getElementById('add-research-note-btn').onclick = () => openModal('research-note-modal');
+                document.getElementById('draft-comm-btn').onclick = () => { populateMatterDropdowns(); openModal('comm-modal'); };
+                document.getElementById('add-manual-time-btn').onclick = () => { populateMatterDropdowns(); openModal('manual-time-modal'); };
+            }
+
+            init();
+        });
+    }
+    </script>
+</body>
+</html>
+

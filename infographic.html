@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LitAssist - The Offline-First Legal Practice Assistant</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #F0F2F5;
+            color: #4A5D6E;
+        }
+        .text-navy { color: #1A3B5C; }
+        .bg-navy { background-color: #1A3B5C; }
+        .text-gold { color: #C5A47E; }
+        .bg-gold { background-color: #C5A47E; }
+        .border-gold { border-color: #C5A47E; }
+        .shadow-gold { box-shadow: 0 10px 15px -3px rgba(197, 164, 126, 0.2), 0 4px 6px -2px rgba(197, 164, 126, 0.1); }
+        h1, h2, h3 {
+            color: #1A3B5C;
+        }
+        .stat-number {
+            font-size: 6rem;
+            font-weight: 900;
+            line-height: 1;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 500px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 320px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 400px;
+            }
+        }
+    </style>
+</head>
+<body class="antialiased">
+    <div class="max-w-7xl mx-auto p-4 md:p-8">
+
+        <header class="text-center py-12 md:py-20">
+            <h1 class="text-4xl md:text-6xl font-black text-navy leading-tight">Never Lose Access to Your Case Files Again.</h1>
+            <p class="mt-4 text-lg md:text-xl max-w-3xl mx-auto">Introducing LitAssist, the offline-first litigation management application designed for the modern lawyer. Work seamlessly from the courtroom, chambers, or during travel—with or without an internet connection.</p>
+        </header>
+
+        <main>
+            <section id="problem" class="bg-white rounded-lg shadow-md p-8 md:p-12 mb-12">
+                <h2 class="text-3xl font-bold text-center mb-8">The Modern Lawyer's Dilemma</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+                    <div class="text-center">
+                        <p class="stat-number text-gold">3/5</p>
+                        <p class="text-2xl font-semibold mt-2">Courtrooms have unreliable or non-existent Wi-Fi.</p>
+                        <p class="mt-4 text-base">Critical moments demand instant access to case files, notes, and evidence. Relying on unpredictable public networks creates unnecessary risk and stress. You need a tool that works as hard as you do, wherever you are.</p>
+                    </div>
+                    <div class="p-4">
+                        <div class="bg-navy text-white rounded-lg shadow-lg p-6">
+                            <h3 class="text-xl font-bold text-white mb-4">Are you still...</h3>
+                            <ul class="space-y-3">
+                                <li class="flex items-start"><span class="text-gold font-bold mr-3 text-2xl">✗</span> Juggling bulky physical files and binders?</li>
+                                <li class="flex items-start"><span class="text-gold font-bold mr-3 text-2xl">✗</span> Hoping the courthouse Wi-Fi connects before your hearing?</li>
+                                <li class="flex items-start"><span class="text-gold font-bold mr-3 text-2xl">✗</span> Unable to access crucial documents while on the move?</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="solution" class="py-12">
+                <h2 class="text-3xl font-bold text-center mb-12">How It Works: The Offline-First Advantage</h2>
+                <div class="max-w-4xl mx-auto px-4">
+                    <p class="text-center mb-8">LitAssist uses powerful browser technologies to ensure your data is always with you. The process is seamless: all your information is stored securely in a local database on your device and is ready for syncing when you reconnect.</p>
+                    <div class="flex flex-col md:flex-row justify-between items-center space-y-8 md:space-y-0 md:space-x-4">
+                        <div class="flex-1 text-center bg-white p-6 rounded-lg shadow-md">
+                            <div class="text-4xl">①</div>
+                            <h3 class="text-xl font-bold my-2">First Visit (Online)</h3>
+                            <p>The app installs a **Service Worker**, caching the entire application on your device.</p>
+                        </div>
+                        <div class="text-3xl font-bold text-gold self-center transform rotate-90 md:rotate-0">→</div>
+                        <div class="flex-1 text-center bg-white p-6 rounded-lg shadow-md">
+                            <div class="text-4xl">②</div>
+                            <h3 class="text-xl font-bold my-2">Work Anywhere (Offline)</h3>
+                            <p>All data you create—matters, notes, documents—is saved to a local **IndexedDB** database in your browser.</p>
+                        </div>
+                        <div class="text-3xl font-bold text-gold self-center transform rotate-90 md:rotate-0">→</div>
+                        <div class="flex-1 text-center bg-white p-6 rounded-lg shadow-md">
+                            <div class="text-4xl">③</div>
+                            <h3 class="text-xl font-bold my-2">Reconnect & Sync (Online)</h3>
+                            <p>When you go online, the app detects the connection and automatically syncs your offline changes to the cloud.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <section id="features" class="py-12">
+                <h2 class="text-3xl font-bold text-center mb-12">A Feature for Every Need</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                    <div class="bg-white rounded-lg shadow-md p-6">
+                        <h3 class="font-bold text-xl mb-2">📊 Matter Management</h3>
+                        <p class="mb-4">Organize all your cases, complete with court details, parties, and stages. Our data shows a typical practice handles a diverse caseload.</p>
+                        <div class="chart-container">
+                            <canvas id="caseTypeChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-lg shadow-md p-6">
+                        <h3 class="font-bold text-xl mb-2">📅 Calendar & Limitation</h3>
+                        <p class="mb-4">Manage deadlines and hearings with a fully offline calendar. A lawyer's week is packed with critical events that cannot be missed.</p>
+                        <div class="chart-container">
+                            <canvas id="weeklyEventsChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-lg shadow-md p-6">
+                        <h3 class="font-bold text-xl mb-2">📈 Time & Billing</h3>
+                        <p class="mb-4">Track billable hours accurately with offline timers and manual entry. See how your time is allocated across different activities.</p>
+                        <div class="chart-container">
+                            <canvas id="billingChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-lg shadow-md p-6 flex flex-col">
+                        <h3 class="font-bold text-xl mb-2">📂 Evidence & Documents</h3>
+                        <p>Access all your case files, PDFs, and scanned documents locally. No internet required to view your evidence.</p>
+                    </div>
+                    <div class="bg-white rounded-lg shadow-md p-6 flex flex-col">
+                        <h3 class="font-bold text-xl mb-2">🗒️ Hearing Preparation</h3>
+                        <p>Consolidate your hearing notebook, key authorities, and checklists for any matter, ready for review at a moment's notice.</p>
+                    </div>
+                    <div class="bg-white rounded-lg shadow-md p-6 flex flex-col">
+                        <h3 class="font-bold text-xl mb-2">⚖️ Hearing Day</h3>
+                        <p>Cache the day's cause list and take live, timestamped notes during proceedings. Stay organized when it matters most.</p>
+                    </div>
+                    <div class="bg-white rounded-lg shadow-md p-6 flex flex-col">
+                        <h3 class="font-bold text-xl mb-2">✅ Orders & Compliance</h3>
+                        <p>Track post-hearing orders and manage compliance tasks to ensure you never miss a required action.</p>
+                    </div>
+                     <div class="bg-white rounded-lg shadow-md p-6 flex flex-col">
+                        <h3 class="font-bold text-xl mb-2">✍️ Drafting Tools</h3>
+                        <p>Use an offline-ready text editor with templates and auto-fill capabilities to draft documents efficiently from anywhere.</p>
+                    </div>
+                     <div class="bg-white rounded-lg shadow-md p-6 flex flex-col">
+                        <h3 class="font-bold text-xl mb-2">💡 Research & Notes</h3>
+                        <p>Maintain your personal legal knowledge base with a local notebook for research, ideas, and uncategorized notes.</p>
+                    </div>
+                </div>
+            </section>
+            
+            <section id="scenario" class="py-12">
+                <h2 class="text-3xl font-bold text-center mb-12">LitAssist in Action: A Day in Court</h2>
+                <div class="relative max-w-2xl mx-auto">
+                    <div class="absolute left-1/2 top-0 bottom-0 w-1 bg-gold rounded-full transform -translate-x-1/2"></div>
+                    <div class="space-y-12">
+                        <div class="flex md:items-center flex-col md:flex-row">
+                            <div class="md:w-1/2 text-center md:text-right md:pr-8 mb-4 md:mb-0">
+                                <h3 class="font-bold text-xl">Morning (Online)</h3>
+                                <p>At home, you open LitAssist, check the dashboard, and cache the day's cause list from the court website.</p>
+                            </div>
+                            <div class="relative md:w-1/2 md:pl-8">
+                                <div class="absolute left-1/2 -top-2 w-4 h-4 bg-navy rounded-full border-4 border-gold transform -translate-x-1/2 md:-translate-x-full"></div>
+                                <div class="bg-white p-4 rounded-lg shadow-md"><strong>Status:</strong> App Ready for Offline Use</div>
+                            </div>
+                        </div>
+                        <div class="flex md:items-center flex-col md:flex-row-reverse">
+                            <div class="md:w-1/2 text-center md:text-left md:pl-8 mb-4 md:mb-0">
+                                <h3 class="font-bold text-xl">In Court (Offline)</h3>
+                                <p>LitAssist loads instantly. You review your cached cause list and hearing notes without needing Wi-Fi.</p>
+                            </div>
+                            <div class="relative md:w-1/2 md:pr-8">
+                                 <div class="absolute right-1/2 -top-2 w-4 h-4 bg-navy rounded-full border-4 border-gold transform translate-x-1/2 md:translate-x-full"></div>
+                                <div class="bg-white p-4 rounded-lg shadow-md"><strong>Action:</strong> Reviewing Hearing Notebook</div>
+                            </div>
+                        </div>
+                        <div class="flex md:items-center flex-col md:flex-row">
+                            <div class="md:w-1/2 text-center md:text-right md:pr-8 mb-4 md:mb-0">
+                                <h3 class="font-bold text-xl">Post-Hearing (Offline)</h3>
+                                <p>The judge sets a deadline. You add a 'Compliance' task to your calendar and draft a client update, queuing it in the outbox.</p>
+                            </div>
+                            <div class="relative md:w-1/2 md:pl-8">
+                                <div class="absolute left-1/2 -top-2 w-4 h-4 bg-navy rounded-full border-4 border-gold transform -translate-x-1/2 md:-translate-x-full"></div>
+                                <div class="bg-white p-4 rounded-lg shadow-md"><strong>Result:</strong> All New Data Saved Locally</div>
+                            </div>
+                        </div>
+                         <div class="flex md:items-center flex-col md:flex-row-reverse">
+                            <div class="md:w-1/2 text-center md:text-left md:pl-8 mb-4 md:mb-0">
+                                <h3 class="font-bold text-xl">Back in Office (Online)</h3>
+                                <p>You open LitAssist. It detects the internet and automatically syncs your new calendar event and the queued client update.</p>
+                            </div>
+                            <div class="relative md:w-1/2 md:pr-8">
+                                <div class="absolute right-1/2 -top-2 w-4 h-4 bg-navy rounded-full border-4 border-gold transform translate-x-1/2 md:translate-x-full"></div>
+                                <div class="bg-white p-4 rounded-lg shadow-md"><strong>Status:</strong> All Data Securely Synced</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <footer class="text-center py-12 mt-8 border-t border-gray-300">
+            <h2 class="text-3xl font-bold">Work Smarter, Not Harder.</h2>
+            <p class="mt-4 text-lg">Stay prepared, productive, and professional with LitAssist. Your practice, always on.</p>
+        </footer>
+
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const chartJsConfig = {
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            padding: 20,
+                            color: '#4A5D6E',
+                            font: {
+                                family: "'Inter', sans-serif"
+                            }
+                        }
+                    },
+                    tooltip: {
+                        callbacks: {
+                            title: function(tooltipItems) {
+                                const item = tooltipItems[0];
+                                let label = item.chart.data.labels[item.dataIndex];
+                                return Array.isArray(label) ? label.join(' ') : label;
+                            }
+                        }
+                    }
+                },
+                maintainAspectRatio: false,
+                responsive: true
+            };
+            
+            const processLabel = (label) => {
+                if (label.length <= 16) return label;
+                const words = label.split(' ');
+                const lines = [];
+                let currentLine = '';
+                for(const word of words) {
+                    if ((currentLine + word).length > 16) {
+                        lines.push(currentLine.trim());
+                        currentLine = '';
+                    }
+                    currentLine += `${word} `;
+                }
+                lines.push(currentLine.trim());
+                return lines;
+            };
+
+            const navy = '#1A3B5C';
+            const gold = '#C5A47E';
+            const grey = '#4A5D6E';
+            const lightGrey = '#D1D5DB';
+
+            new Chart(document.getElementById('caseTypeChart'), {
+                type: 'doughnut',
+                data: {
+                    labels: ['Civil Litigation', 'Criminal Defense', 'Arbitration', 'Family Law'],
+                    datasets: [{
+                        label: 'Case Distribution',
+                        data: [45, 25, 20, 10],
+                        backgroundColor: [navy, gold, grey, lightGrey],
+                        borderColor: '#F0F2F5',
+                        borderWidth: 4
+                    }]
+                },
+                options: chartJsConfig
+            });
+
+            new Chart(document.getElementById('weeklyEventsChart'), {
+                type: 'bar',
+                data: {
+                    labels: ['Hearings', 'Filing Deadlines', 'Client Meetings', 'Compliance Tasks'],
+                    datasets: [{
+                        label: 'Events this Week',
+                        data: [4, 6, 8, 3],
+                        backgroundColor: gold,
+                        borderRadius: 4
+                    }]
+                },
+                options: { ...chartJsConfig, scales: { y: { beginAtZero: true, grid: { color: '#e0e0e0' } }, x: { grid: { display: false } } } }
+            });
+
+            new Chart(document.getElementById('billingChart'), {
+                type: 'bar',
+                data: {
+                    labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'].map(processLabel),
+                    datasets: [{
+                        label: 'Drafting',
+                        data: [2, 3, 1.5, 4, 2.5],
+                        backgroundColor: navy,
+                    }, {
+                        label: 'Research',
+                        data: [1, 2, 2.5, 1, 1.5],
+                        backgroundColor: gold,
+                    }, {
+                        label: 'Appearances/Meetings',
+                        data: [3, 1, 2, 0, 4],
+                        backgroundColor: grey,
+                    }]
+                },
+                options: { ...chartJsConfig, scales: { x: { stacked: true, grid: { display: false } }, y: { stacked: true, grid: { color: '#e0e0e0' }, title: { display: true, text: 'Billable Hours'} } } }
+            });
+        });
+    </script>
+</body>
+</html>
